@@ -1,0 +1,7 @@
+# Basic Design
+  
+## Gitlab CI/CD 
+The first main part of the design is the Gitlab CI/CD container. Gitlab's CI/CD spins up a docker container with the users files contained inside. Once spun up the container will pass some basic info about itself, including its ip and the service that it is currently running, to the backend using rabbitmq. It then waits for the results to come back from the backend by listening on the result exchange for the user's routing key.  
+  
+## Backend Workers
+The second main part is the backend workers. These workers are a simple python script that pull jobs off of the rabbitmq queue and correlate the info with an exploit and service check. The worker then runs through three tests. First it uses a service check to make sure the users code is running correctly. Second it runs an exploit against the code to make sure that the code is not exploitable. And third it runs another service check against the code to make sure the exploit code did not crash the service. The final results are then pushed onto the result queue. If the users code ran correctly and was not exploitable then the result pushed would be the flag. Otherwise the a simple message of either `Service Check Failed` or `Your Code/Config was exploited` is returned. 
